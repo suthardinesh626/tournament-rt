@@ -4,12 +4,15 @@ import App from './App.tsx';
 import './index.css';
 
 async function enableMocking() {
-  if (import.meta.env.DEV) {
-    const { worker } = await import('./mocks/browser');
-    return worker.start({
-      onUnhandledRequest: 'bypass',
-    });
-  }
+  // Enable MSW browser mocking in both dev and production (for Vercel deployment)
+  const { worker } = await import('./mocks/browser');
+  return worker.start({
+    onUnhandledRequest: 'bypass',
+    serviceWorker: {
+      // Explicitly specify service worker URL to avoid resolution failures
+      url: '/mockServiceWorker.js',
+    },
+  });
 }
 
 enableMocking().then(() => {
